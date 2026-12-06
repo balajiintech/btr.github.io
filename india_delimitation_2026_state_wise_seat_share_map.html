@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>India Delimitation 2026: State-Wise Seat Share Map</title>
+
+  <!-- Primary Meta Tags -->
+  <meta name="title" content="India Delimitation 2026: State-Wise Seat Share Map" />
+  <meta name="description" content="Interactive choropleth & tile cartogram exploring India's 2026 Delimitation Bills across all 36 States & Union Territories: 824 projected Lok Sabha seats (+50% expansion), ~275 women's reserved seats (1/3rd quota), Vidhan Sabha projections, and 2027 population comparisons." />
+  <meta name="keywords" content="India Delimitation 2026, Lok Sabha seats, Women Reservation Bill, 132nd Constitutional Amendment, State Seat Share, Indian Parliament Map, Vidhan Sabha" />
+  <meta name="theme-color" content="#4338ca" />
+
+  <!-- Open Graph / Facebook / WhatsApp / LinkedIn -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="India Delimitation 2026 Data Explorer" />
+  <meta property="og:locale" content="en_IN" />
+  <meta property="og:title" content="India Delimitation 2026: State-Wise Seat Share Map" />
+  <meta property="og:description" content="Explore how the 2026 Delimitation Bills expand the Lok Sabha from 543 to 824 seats and reserve ~275 seats (1/3rd) for women across all 36 States & Union Territories." />
+  <meta property="og:image" content="https://placehold.co/1200x630/1e1b4b/ffffff.png?text=India+Delimitation+2026%0A824+Lok+Sabha+Seats+%7C+~275+Women's+Seats" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="India Delimitation 2026 State-Wise Seat Share Map showing 824 projected Lok Sabha seats and one-third women's reservation" />
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="India Delimitation 2026: State-Wise Seat Share Map" />
+  <meta name="twitter:description" content="Interactive map & state-by-state breakdown of India's 2026 Delimitation Bills: 824 Lok Sabha seats, ~275 women's reserved seats, and assembly projections." />
+  <meta name="twitter:image" content="https://placehold.co/1200x630/1e1b4b/ffffff.png?text=India+Delimitation+2026%0A824+Lok+Sabha+Seats+%7C+~275+Women's+Seats" />
+  <meta name="twitter:image:alt" content="India Delimitation 2026 State-Wise Seat Share Map showing 824 projected Lok Sabha seats and one-third women's reservation" />
+
+  <!-- Embedded SVG Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23312e81'/%3E%3Cpath d='M16 44a16 16 0 0 1 32 0' fill='none' stroke='%23f59e0b' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M23 44a9 9 0 0 1 18 0' fill='none' stroke='%23818cf8' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='44' r='3.5' fill='%23ffffff'/%3E%3C/svg%3E" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- D3.js v7 for Choropleth Projection & Scales -->
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    .state-path {
+      transition: fill 0.25s ease, stroke-width 0.15s ease, opacity 0.2s ease;
+      cursor: pointer;
+    }
+    .state-path:hover {
+      stroke: #0f172a;
+      stroke-width: 1.8px;
+      filter: brightness(0.95);
+    }
+    .state-selected {
+      stroke: #0f172a !important;
+      stroke-width: 2.3px !important;
+    }
+    .state-dimmed {
+      opacity: 0.22;
+    }
+    .hex-tile {
+      transition: transform 0.15s ease, filter 0.15s ease;
+      cursor: pointer;
+    }
+    .hex-tile:hover {
+      filter: brightness(0.94);
+    }
+    /* Custom scrollbar for table */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Top Editorial Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+            Constitution (132nd Amendment) &amp; Delimitation (Second) Bills, 2026
+          </span>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200">
+            50% Uniform Expansion + 1/3rd Women's Quota
+          </span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 mt-1">
+          India Delimitation 2026: State-Wise Seat Share Map
+        </h1>
+      </div>
+
+      <div class="flex items-center gap-2 self-start md:self-center">
+        <button id="toggleMapViewBtn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition cursor-pointer" title="Switch between Geographic Map and Tile Grid Map">
+          <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+          </svg>
+          <span id="toggleMapViewLabel">Grid Tile View</span>
+        </button>
+        <button id="resetSelectionBtn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 transition cursor-pointer">
+          Reset View
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Top KPI Summary Strip -->
+    <section aria-label="Key Parliamentary Metrics" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- KPI 1 -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Current Lok Sabha</span>
+          <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span class="text-3xl font-extrabold font-mono text-slate-900">543</span>
+          <span class="text-xs font-medium text-slate-500">elected seats (1971 freeze)</span>
+        </div>
+        <p class="text-xs text-slate-500 mt-1.5">36 States &amp; Union Territories represented</p>
+      </div>
+
+      <!-- KPI 2 -->
+      <div class="bg-white rounded-2xl border border-indigo-200 p-4 shadow-xs flex flex-col justify-between relative overflow-hidden">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-indigo-700">Projected Lok Sabha</span>
+          <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700">+51.7% (+281)</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span class="text-3xl font-extrabold font-mono text-indigo-950">824</span>
+          <span class="text-xs font-medium text-slate-600">seats (Ceiling: <strong class="font-mono">850</strong>)</span>
+        </div>
+        <p class="text-xs text-slate-500 mt-1.5">50% state-wise increase rounded up</p>
+      </div>
+
+      <!-- KPI 3 -->
+      <div class="bg-white rounded-2xl border border-amber-200 p-4 shadow-xs flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-amber-800">Women's Quota (~1/3rd)</span>
+          <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800">33.3% Share</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span class="text-3xl font-extrabold font-mono text-amber-900">~275</span>
+          <span class="text-xs font-medium text-slate-600">reserved seats</span>
+        </div>
+        <p class="text-xs text-slate-500 mt-1.5">Open / General seats preserved: <strong class="font-mono text-slate-700">~549–550</strong></p>
+      </div>
+
+      <!-- KPI 4 -->
+      <div class="bg-white rounded-2xl border border-emerald-200 p-4 shadow-xs flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-emerald-800">Vidhan Sabha Expansion</span>
+          <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800">Cap: 650/State</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span class="text-2xl sm:text-3xl font-extrabold font-mono text-emerald-950">4,123 → 6,188</span>
+        </div>
+        <p class="text-xs text-slate-500 mt-1.5">~2,063 assembly seats reserved for women</p>
+      </div>
+    </section>
+
+    <!-- Controls Bar: Mode Selector Tabs & Regional Filters -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-4">
+      <!-- Mode Selector Tabs -->
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 block mb-1.5">Map Visualization Metric</span>
+          <div id="modeTabs" class="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-wrap gap-2">
+            <button data-mode="newSeats" class="mode-tab active px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition text-left sm:text-center cursor-pointer bg-indigo-600 text-white border-indigo-600 shadow-xs">
+              Projected Lok Sabha Seats (824)
+            </button>
+            <button data-mode="seatShare" class="mode-tab px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition text-left sm:text-center cursor-pointer bg-white text-slate-700 border-slate-200 hover:bg-slate-50">
+              Seat Share (% of House)
+            </button>
+            <button data-mode="womenSeats" class="mode-tab px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition text-left sm:text-center cursor-pointer bg-white text-slate-700 border-slate-200 hover:bg-slate-50">
+              Women's Reserved Seats (~275)
+            </button>
+            <button data-mode="popDiff" class="mode-tab px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition text-left sm:text-center cursor-pointer bg-white text-slate-700 border-slate-200 hover:bg-slate-50">
+              Vs. 2027 Population Projection
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Regional Filter Pills -->
+      <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 flex-wrap" id="regionPills">
+          <span class="text-xs font-semibold text-slate-500 mr-1">Region:</span>
+          <button data-region="All" class="region-pill active px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white cursor-pointer transition">All India (824)</button>
+          <button data-region="North" class="region-pill px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer transition">North</button>
+          <button data-region="South" class="region-pill px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer transition">South</button>
+          <button data-region="East" class="region-pill px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer transition">East</button>
+          <button data-region="West" class="region-pill px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer transition">West</button>
+          <button data-region="Central" class="region-pill px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer transition">Central</button>
+          <button data-region="Northeast" class="region-pill px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer transition">Northeast</button>
+          <button data-region="UT" class="region-pill px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer transition">Union Territories</button>
+        </div>
+        <div id="regionSummaryBadge" class="text-xs font-medium text-slate-600 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200">
+          Showing all <strong>36</strong> States &amp; UTs • <strong>824</strong> Projected Seats (<strong>100.0%</strong>)
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Interactive Workspace: Choropleth Map + Pinned State Detail Card -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left 8 Columns: Interactive Choropleth Map -->
+      <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs relative">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 id="mapTitle" class="text-base sm:text-lg font-bold text-slate-900">Projected Lok Sabha Seats by State &amp; UT (824 Total)</h2>
+            <p id="mapSubtitle" class="text-xs text-slate-500">Click any State or Union Territory badge to pin detailed seat &amp; assembly breakdown</p>
+          </div>
+          <!-- Color Legend -->
+          <div id="legendContainer" class="flex flex-col items-start sm:items-end shrink-0">
+            <div class="flex items-center gap-1" id="legendSwatches"></div>
+            <div class="flex justify-between w-full text-[10px] font-mono text-slate-500 mt-0.5" id="legendLabels"></div>
+          </div>
+        </div>
+
+        <!-- Map Container -->
+        <div id="mapWrapper" class="relative w-full bg-slate-50/70 rounded-xl border border-slate-200/80 overflow-hidden" style="min-height: 520px;">
+          <!-- Loading Indicator -->
+          <div id="mapLoader" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-50/90 z-10">
+            <div class="w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+            <p class="text-xs font-medium text-slate-600 mt-2.5">Loading India State &amp; UT Boundaries...</p>
+          </div>
+
+          <!-- D3 SVG Mount Point -->
+          <div id="indiaMapSvgContainer" class="w-full h-full"></div>
+
+          <!-- Union Territories Callout Bar (Ensures small UTs are always easy to click/tap) -->
+          <div class="p-3 bg-white/95 backdrop-blur-xs border-t border-slate-200">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Union Territories Quick-Select Callouts (8 UTs • 22 New Seats)</span>
+              <span class="text-[10px] text-slate-400 hidden sm:inline">Tap any UT chip to inspect</span>
+            </div>
+            <div id="utCalloutGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5"></div>
+          </div>
+        </div>
+
+        <!-- Methodology Footnote -->
+        <div class="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-slate-500">
+          <span>* Note: Each State/UT's 1971-frozen seat count is increased by 50% (rounded up) to preserve inter-state share until 2051.</span>
+          <span id="mapSourceTag" class="font-mono text-[10px] text-slate-400">Boundary: GeoJSON / Tile Grid</span>
+        </div>
+      </div>
+
+      <!-- Right 4 Columns: Pinned State / UT Detail Card + Regional Share Breakdown -->
+      <div class="lg:col-span-4 space-y-5">
+
+        <!-- Pinned State Detail Card -->
+        <div id="stateDetailCard" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+          <div class="flex items-start justify-between gap-2 pb-3 border-b border-slate-100">
+            <div>
+              <div class="flex items-center gap-2">
+                <span id="detailRegionBadge" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">North</span>
+                <span id="detailTypeBadge" class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-600">State</span>
+              </div>
+              <h3 id="detailStateName" class="text-xl font-extrabold text-slate-900 mt-1.5">Uttar Pradesh</h3>
+            </div>
+            <span class="text-[11px] font-medium text-slate-400 bg-slate-50 px-2 py-1 rounded-lg border border-slate-200">Pinned</span>
+          </div>
+
+          <!-- Primary Seat Comparison -->
+          <div class="grid grid-cols-2 gap-3 my-4">
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80">
+              <span class="text-[11px] font-semibold text-slate-500 block">Current Lok Sabha</span>
+              <div class="flex items-baseline gap-1.5 mt-1">
+                <span id="detailCurrentSeats" class="text-2xl font-extrabold font-mono text-slate-800">80</span>
+                <span id="detailCurrentShare" class="text-xs font-mono text-slate-500">(14.73%)</span>
+              </div>
+            </div>
+            <div class="bg-indigo-50/70 rounded-xl p-3 border border-indigo-200">
+              <span class="text-[11px] font-semibold text-indigo-700 block">New Lok Sabha (2026)</span>
+              <div class="flex items-baseline gap-1.5 mt-1">
+                <span id="detailNewSeats" class="text-2xl font-extrabold font-mono text-indigo-950">120</span>
+                <span id="detailNewShare" class="text-xs font-mono font-semibold text-indigo-700">(14.56%)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Visual Seat Split Bar (Women's Reserved vs Open/General) -->
+          <div class="mb-4">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="font-semibold text-slate-700">Lok Sabha Gender Split (~1/3rd Quota)</span>
+              <span id="detailGainBadge" class="font-mono text-xs font-bold text-emerald-700">+40 seats</span>
+            </div>
+            <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden flex border border-slate-200">
+              <div id="detailWomenBar" class="bg-amber-500 h-full transition-all duration-300" style="width: 33.3%"></div>
+              <div id="detailOpenBar" class="bg-indigo-600 h-full transition-all duration-300" style="width: 66.7%"></div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] mt-1.5">
+              <span class="flex items-center gap-1.5 font-medium text-amber-800">
+                <span class="w-2.5 h-2.5 rounded-xs bg-amber-500 inline-block"></span>
+                Women (~1/3rd): <strong id="detailWomenSeats" class="font-mono">~40</strong>
+              </span>
+              <span class="flex items-center gap-1.5 font-medium text-indigo-900">
+                <span class="w-2.5 h-2.5 rounded-xs bg-indigo-600 inline-block"></span>
+                Open/General: <strong id="detailOpenSeats" class="font-mono">~80</strong>
+              </span>
+            </div>
+          </div>
+
+          <!-- Detailed Metrics List -->
+          <div class="space-y-2.5 pt-3 border-t border-slate-100 text-xs">
+            <div class="flex items-center justify-between py-1">
+              <span class="text-slate-500 font-medium">Vidhan Sabha (Assembly)</span>
+              <span id="detailAssembly" class="font-mono font-bold text-slate-900">403 → 605 seats</span>
+            </div>
+            <div class="flex items-center justify-between py-1">
+              <span class="text-slate-500 font-medium">Est. Assembly Women's Seats</span>
+              <span id="detailAssemblyWomen" class="font-mono font-semibold text-amber-800">~202 seats</span>
+            </div>
+            <div class="flex items-center justify-between py-1">
+              <span class="text-slate-500 font-medium">Vs. 2027 Population-Scaled Share</span>
+              <span id="detailPopDiff" class="font-mono font-bold px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200">-17 seats</span>
+            </div>
+          </div>
+
+          <p id="detailPopNote" class="mt-3 text-[11px] leading-relaxed text-slate-500 bg-slate-50 p-2.5 rounded-xl border border-slate-200/70">
+            Under pure 2027 population scaling (without the 1971 baseline freeze), Uttar Pradesh would receive ~137 seats instead of 120 (-17 difference).
+          </p>
+        </div>
+
+        <!-- Regional Share Summary Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+          <h3 class="text-sm font-bold text-slate-900 mb-1">Regional Seat Share (824-Seat House)</h3>
+          <p class="text-xs text-slate-500 mb-3">Proportional share remains locked to the 1971 baseline</p>
+          <div id="regionalBarsContainer" class="space-y-2.5"></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Searchable, Sortable Complete 36 States & UTs Breakdown Table -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">Complete State &amp; Union Territory Seat Allocation Table (All 36)</h2>
+          <p class="text-xs text-slate-500">Click column headers to sort • Click any row to highlight on the map</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="relative w-full md:w-64">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+            </svg>
+            <input id="tableSearchInput" type="text" placeholder="Search state or UT..." class="w-full pl-9 pr-3 py-2 text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition" />
+          </div>
+          <button id="exportCsvBtn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white transition shrink-0 cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Export CSV
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500 select-none">
+              <th class="py-3 px-4 cursor-pointer hover:text-slate-900" data-sort="name">State / Union Territory <span class="sort-indicator">↕</span></th>
+              <th class="py-3 px-3 cursor-pointer hover:text-slate-900" data-sort="region">Region <span class="sort-indicator">↕</span></th>
+              <th class="py-3 px-3 text-right cursor-pointer hover:text-slate-900" data-sort="currentSeats">Current (543) <span class="sort-indicator">↕</span></th>
+              <th class="py-3 px-3 text-right cursor-pointer hover:text-indigo-700 text-indigo-700" data-sort="newSeats">New (824) <span class="sort-indicator">↓</span></th>
+              <th class="py-3 px-3 text-right cursor-pointer hover:text-slate-900" data-sort="newShare">Share (%) <span class="sort-indicator">↕</span></th>
+              <th class="py-3 px-3 text-right cursor-pointer hover:text-amber-800 text-amber-800" data-sort="womenSeats">Women (~1/3) <span class="sort-indicator">↕</span></th>
+              <th class="py-3 px-3 text-right cursor-pointer hover:text-slate-900" data-sort="newAssembly">Assembly (Old → New) <span class="sort-indicator">↕</span></th>
+              <th class="py-3 px-4 text-right cursor-pointer hover:text-slate-900" data-sort="popDiff">Vs. 2027 Pop. <span class="sort-indicator">↕</span></th>
+            </tr>
+          </thead>
+          <tbody id="statesTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+          <tfoot class="bg-slate-900 text-white font-mono text-xs font-bold">
+            <tr>
+              <td class="py-3 px-4 font-sans" colspan="2">ALL INDIA TOTAL (36 States &amp; UTs)</td>
+              <td class="py-3 px-3 text-right">543</td>
+              <td class="py-3 px-3 text-right text-indigo-300">824</td>
+              <td class="py-3 px-3 text-right">100.00%</td>
+              <td class="py-3 px-3 text-right text-amber-300">~275</td>
+              <td class="py-3 px-3 text-right">4,123 → 6,188</td>
+              <td class="py-3 px-4 text-right text-slate-300">Net 0</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Floating Tooltip for Map Hover -->
+  <div id="mapTooltip" class="fixed pointer-events-none z-50 hidden bg-slate-900/95 backdrop-blur-xs text-white rounded-xl p-3 shadow-xl border border-slate-700 text-xs max-w-xs transition-opacity duration-75">
+    <div class="flex items-center justify-between gap-3 border-b border-slate-700/80 pb-1.5 mb-1.5">
+      <span id="ttName" class="font-bold text-sm text-white">Uttar Pradesh</span>
+      <span id="ttRegion" class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">North</span>
+    </div>
+    <div class="grid grid-cols-2 gap-x-4 gap-y-1 font-mono text-[11px]">
+      <span class="text-slate-400 font-sans">Current → New:</span>
+      <span id="ttSeats" class="text-right font-bold text-indigo-300">80 → 120</span>
+      <span class="text-slate-400 font-sans">House Share:</span>
+      <span id="ttShare" class="text-right font-semibold text-white">14.56%</span>
+      <span class="text-slate-400 font-sans">Women (~1/3rd):</span>
+      <span id="ttWomen" class="text-right font-semibold text-amber-300">~40 seats</span>
+      <span class="text-slate-400 font-sans">Assembly:</span>
+      <span id="ttAssembly" class="text-right text-slate-200">403 → 605</span>
+      <span class="text-slate-400 font-sans">Vs. 2027 Pop.:</span>
+      <span id="ttPopDiff" class="text-right font-bold">-17</span>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. COMPLETE DATASET: ALL 36 STATES & UNION TERRITORIES OF INDIA
+    // =========================================================================
+    const INDIA_DELIMITATION_DATA = [
+      { id: "UP", name: "Uttar Pradesh", region: "North", isUT: false, currentSeats: 80, newSeats: 120, newShare: 14.56, womenSeats: 40, oldAssembly: 403, newAssembly: 605, popDiff: -17, grid: [3, 4], aliases: ["uttar pradesh"] },
+      { id: "MH", name: "Maharashtra", region: "West", isUT: false, currentSeats: 48, newSeats: 72, newShare: 8.74, womenSeats: 24, oldAssembly: 288, newAssembly: 432, popDiff: -1, grid: [5, 2], aliases: ["maharashtra"] },
+      { id: "WB", name: "West Bengal", region: "East", isUT: false, currentSeats: 42, newSeats: 63, newShare: 7.65, womenSeats: 21, oldAssembly: 294, newAssembly: 441, popDiff: 6, grid: [4, 6], aliases: ["west bengal"] },
+      { id: "BR", name: "Bihar", region: "East", isUT: false, currentSeats: 40, newSeats: 60, newShare: 7.28, womenSeats: 20, oldAssembly: 243, newAssembly: 365, popDiff: -15, grid: [3, 5], aliases: ["bihar"] },
+      { id: "TN", name: "Tamil Nadu", region: "South", isUT: false, currentSeats: 39, newSeats: 59, newShare: 7.16, womenSeats: 20, oldAssembly: 234, newAssembly: 351, popDiff: 16, grid: [8, 3], aliases: ["tamil nadu"] },
+      { id: "MP", name: "Madhya Pradesh", region: "Central", isUT: false, currentSeats: 29, newSeats: 44, newShare: 5.34, womenSeats: 15, oldAssembly: 230, newAssembly: 345, popDiff: -7, grid: [4, 3], aliases: ["madhya pradesh"] },
+      { id: "KA", name: "Karnataka", region: "South", isUT: false, currentSeats: 28, newSeats: 42, newShare: 5.10, womenSeats: 14, oldAssembly: 224, newAssembly: 336, popDiff: 3, grid: [7, 2], aliases: ["karnataka"] },
+      { id: "GJ", name: "Gujarat", region: "West", isUT: false, currentSeats: 26, newSeats: 39, newShare: 4.73, womenSeats: 13, oldAssembly: 182, newAssembly: 273, popDiff: -3, grid: [4, 1], aliases: ["gujarat"] },
+      { id: "AP", name: "Andhra Pradesh", region: "South", isUT: false, currentSeats: 25, newSeats: 38, newShare: 4.61, womenSeats: 13, oldAssembly: 175, newAssembly: 263, popDiff: 8, grid: [7, 4], aliases: ["andhra pradesh"] },
+      { id: "RJ", name: "Rajasthan", region: "North", isUT: false, currentSeats: 25, newSeats: 38, newShare: 4.61, womenSeats: 13, oldAssembly: 200, newAssembly: 300, popDiff: -10, grid: [3, 2], aliases: ["rajasthan"] },
+      { id: "OD", name: "Odisha", region: "East", isUT: false, currentSeats: 21, newSeats: 32, newShare: 3.88, womenSeats: 11, oldAssembly: 147, newAssembly: 221, popDiff: 5, grid: [5, 5], aliases: ["odisha", "orissa"] },
+      { id: "KL", name: "Kerala", region: "South", isUT: false, currentSeats: 20, newSeats: 30, newShare: 3.64, womenSeats: 10, oldAssembly: 140, newAssembly: 210, popDiff: 9, grid: [8, 2], aliases: ["kerala"] },
+      { id: "TG", name: "Telangana", region: "South", isUT: false, currentSeats: 17, newSeats: 26, newShare: 3.16, womenSeats: 9, oldAssembly: 119, newAssembly: 179, popDiff: 4, grid: [6, 3], aliases: ["telangana", "telengana"] },
+      { id: "AS", name: "Assam", region: "Northeast", isUT: false, currentSeats: 14, newSeats: 21, newShare: 2.55, womenSeats: 7, oldAssembly: 126, newAssembly: 189, popDiff: 0, grid: [3, 8], aliases: ["assam"] },
+      { id: "JH", name: "Jharkhand", region: "East", isUT: false, currentSeats: 14, newSeats: 21, newShare: 2.55, womenSeats: 7, oldAssembly: 81, newAssembly: 122, popDiff: -3, grid: [4, 5], aliases: ["jharkhand"] },
+      { id: "PB", name: "Punjab", region: "North", isUT: false, currentSeats: 13, newSeats: 20, newShare: 2.43, womenSeats: 7, oldAssembly: 117, newAssembly: 176, popDiff: 2, grid: [1, 2], aliases: ["punjab"] },
+      { id: "CG", name: "Chhattisgarh", region: "Central", isUT: false, currentSeats: 11, newSeats: 17, newShare: 2.06, womenSeats: 6, oldAssembly: 90, newAssembly: 135, popDiff: -1, grid: [5, 4], aliases: ["chhattisgarh", "chattisgarh"] },
+      { id: "HR", name: "Haryana", region: "North", isUT: false, currentSeats: 10, newSeats: 15, newShare: 1.82, womenSeats: 5, oldAssembly: 90, newAssembly: 135, popDiff: -3, grid: [2, 2], aliases: ["haryana"] },
+      { id: "DL", name: "NCT of Delhi", region: "UT", isUT: true, currentSeats: 7, newSeats: 11, newShare: 1.33, womenSeats: 4, oldAssembly: 70, newAssembly: 105, popDiff: -2, grid: [2, 3], aliases: ["delhi", "nct of delhi"] },
+      { id: "JK", name: "Jammu and Kashmir", region: "UT", isUT: true, currentSeats: 5, newSeats: 8, newShare: 0.97, womenSeats: 3, oldAssembly: 90, newAssembly: 135, popDiff: 1, grid: [0, 2], aliases: ["jammu and kashmir", "jammu & kashmir"] },
+      { id: "UK", name: "Uttarakhand", region: "North", isUT: false, currentSeats: 5, newSeats: 8, newShare: 0.97, womenSeats: 3, oldAssembly: 70, newAssembly: 105, popDiff: 1, grid: [2, 4], aliases: ["uttarakhand", "uttaranchal"] },
+      { id: "HP", name: "Himachal Pradesh", region: "North", isUT: false, currentSeats: 4, newSeats: 6, newShare: 0.73, womenSeats: 2, oldAssembly: 68, newAssembly: 102, popDiff: 2, grid: [1, 3], aliases: ["himachal pradesh"] },
+      { id: "AR", name: "Arunachal Pradesh", region: "Northeast", isUT: false, currentSeats: 2, newSeats: 3, newShare: 0.36, womenSeats: 1, oldAssembly: 60, newAssembly: 90, popDiff: 0, grid: [2, 9], aliases: ["arunachal pradesh"] },
+      { id: "GA", name: "Goa", region: "West", isUT: false, currentSeats: 2, newSeats: 3, newShare: 0.36, womenSeats: 1, oldAssembly: 40, newAssembly: 60, popDiff: 0, grid: [6, 1], aliases: ["goa"] },
+      { id: "MN", name: "Manipur", region: "Northeast", isUT: false, currentSeats: 2, newSeats: 3, newShare: 0.36, womenSeats: 1, oldAssembly: 60, newAssembly: 90, popDiff: 0, grid: [4, 9], aliases: ["manipur"] },
+      { id: "ML", name: "Meghalaya", region: "Northeast", isUT: false, currentSeats: 2, newSeats: 3, newShare: 0.36, womenSeats: 1, oldAssembly: 60, newAssembly: 90, popDiff: 0, grid: [4, 7], aliases: ["meghalaya"] },
+      { id: "TR", name: "Tripura", region: "Northeast", isUT: false, currentSeats: 2, newSeats: 3, newShare: 0.36, womenSeats: 1, oldAssembly: 60, newAssembly: 90, popDiff: 0, grid: [5, 7], aliases: ["tripura"] },
+      { id: "DN", name: "Dadra & Nagar Haveli and Daman & Diu", region: "UT", isUT: true, currentSeats: 2, newSeats: 3, newShare: 0.36, womenSeats: 1, oldAssembly: null, newAssembly: null, popDiff: 0, grid: [5, 1], aliases: ["dadra and nagar haveli", "daman and diu", "dadra & nagar haveli and daman & diu", "dadra and nagar haveli and daman and diu"] },
+      { id: "MZ", name: "Mizoram", region: "Northeast", isUT: false, currentSeats: 1, newSeats: 2, newShare: 0.24, womenSeats: 1, oldAssembly: 40, newAssembly: 60, popDiff: 1, grid: [5, 8], aliases: ["mizoram"] },
+      { id: "NL", name: "Nagaland", region: "Northeast", isUT: false, currentSeats: 1, newSeats: 2, newShare: 0.24, womenSeats: 1, oldAssembly: 60, newAssembly: 90, popDiff: 1, grid: [3, 9], aliases: ["nagaland"] },
+      { id: "SK", name: "Sikkim", region: "Northeast", isUT: false, currentSeats: 1, newSeats: 2, newShare: 0.24, womenSeats: 1, oldAssembly: 32, newAssembly: 48, popDiff: 1, grid: [2, 6], aliases: ["sikkim"] },
+      { id: "PY", name: "Puducherry", region: "UT", isUT: true, currentSeats: 1, newSeats: 2, newShare: 0.24, womenSeats: 1, oldAssembly: 30, newAssembly: 45, popDiff: 1, grid: [8, 4], aliases: ["puducherry", "pondicherry"] },
+      { id: "AN", name: "Andaman & Nicobar Islands", region: "UT", isUT: true, currentSeats: 1, newSeats: 2, newShare: 0.24, womenSeats: 1, oldAssembly: null, newAssembly: null, popDiff: 1, grid: [8, 7], aliases: ["andaman and nicobar", "andaman & nicobar", "andaman and nicobar islands", "andaman & nicobar islands"] },
+      { id: "CH", name: "Chandigarh", region: "UT", isUT: true, currentSeats: 1, newSeats: 2, newShare: 0.24, womenSeats: 1, oldAssembly: null, newAssembly: null, popDiff: 1, grid: [1, 1], aliases: ["chandigarh"] },
+      { id: "LA", name: "Ladakh", region: "UT", isUT: true, currentSeats: 1, newSeats: 2, newShare: 0.24, womenSeats: 1, oldAssembly: null, newAssembly: null, popDiff: 1, grid: [0, 3], aliases: ["ladakh"] },
+      { id: "LD", name: "Lakshadweep", region: "UT", isUT: true, currentSeats: 1, newSeats: 2, newShare: 0.24, womenSeats: 1, oldAssembly: null, newAssembly: null, popDiff: 1, grid: [8, 1], aliases: ["lakshadweep"] }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    const state = {
+      mode: 'newSeats',       // 'newSeats' | 'seatShare' | 'womenSeats' | 'popDiff'
+      region: 'All',          // 'All' | 'North' | 'South' | 'East' | 'West' | 'Central' | 'Northeast' | 'UT'
+      selectedId: 'UP',       // Default pinned state: Uttar Pradesh
+      sortKey: 'newSeats',
+      sortDir: 'desc',
+      searchQuery: '',
+      geoJson: null,
+      forceTileGrid: false
+    };
+
+    // =========================================================================
+    // 3. COLOR SCALES & MODE METADATA
+    // =========================================================================
+    const MODE_CONFIG = {
+      newSeats: {
+        title: "Projected Lok Sabha Seats by State & UT (824 Total)",
+        subtitle: "Uniform 50% expansion from 543 to 824 seats (Constitutional ceiling raised to 850)",
+        accessor: d => d.newSeats,
+        scale: d3.scaleThreshold()
+          .domain([5, 16, 31, 50, 75])
+          .range(["#e0e7ff", "#a5b4fc", "#6366f1", "#4338ca", "#312e81", "#1e1b4b"]),
+        legendLabels: ["2–4", "5–15", "16–30", "31–49", "50–74", "75+"]
+      },
+      seatShare: {
+        title: "State Share of Projected 824-Seat Lok Sabha (%)",
+        subtitle: "Relative parliamentary share remains frozen at the 1971 census ratio until 2051",
+        accessor: d => d.newShare,
+        scale: d3.scaleThreshold()
+          .domain([0.6, 2.0, 4.0, 6.5, 9.0])
+          .range(["#f1f5f9", "#bae6fd", "#38bdf8", "#0284c7", "#0369a1", "#0c4a6e"]),
+        legendLabels: ["<0.6%", "0.6–2%", "2–4%", "4–6.5%", "6.5–9%", "9%+"]
+      },
+      womenSeats: {
+        title: "Estimated Women's Reserved Seats (~1/3rd Quota, ~275 Total)",
+        subtitle: "One-third horizontal & vertical reservation across Lok Sabha constituencies for 15 years",
+        accessor: d => d.womenSeats,
+        scale: d3.scaleThreshold()
+          .domain([2, 6, 11, 17, 25])
+          .range(["#fef3c7", "#fde68a", "#fbbf24", "#d97706", "#b45309", "#78350f"]),
+        legendLabels: ["1", "2–5", "6–10", "11–16", "17–24", "25+"]
+      },
+      popDiff: {
+        title: "Difference vs. 2027 Population-Scaled Allocation (Seats)",
+        subtitle: "Positive (+): Retained seats above pure 2027 population share • Negative (-): Capped by 1971 freeze",
+        accessor: d => d.popDiff,
+        scale: d3.scaleThreshold()
+          .domain([-9, -2, 0, 2, 7])
+          .range(["#be123c", "#fb7185", "#ffe4e6", "#d1fae5", "#34d399", "#047857"]),
+        legendLabels: ["-10 or less", "-9 to -3", "-2 to -1", "0 to +1", "+2 to +6", "+7 or more"]
+      }
+    };
+
+    // =========================================================================
+    // 4. GEOJSON NAME MATCHING HELPER
+    // =========================================================================
+    function matchFeatureToState(feature) {
+      if (!feature || !feature.properties) return null;
+      const props = feature.properties;
+      const rawName = (
+        props.st_nm ||
+        props.ST_NM ||
+        props.NAME_1 ||
+        props.name ||
+        props.STATE ||
+        props.State ||
+        ""
+      ).toString().trim().toLowerCase();
+
+      if (!rawName) return null;
+
+      // Exact alias match first
+      for (const item of INDIA_DELIMITATION_DATA) {
+        if (item.aliases.includes(rawName) || item.name.toLowerCase() === rawName) {
+          return item;
+        }
+      }
+      // Substring fallback
+      if (rawName.includes("dadra") || rawName.includes("daman")) {
+        return INDIA_DELIMITATION_DATA.find(d => d.id === "DN");
+      }
+      if (rawName.includes("jammu")) {
+        return INDIA_DELIMITATION_DATA.find(d => d.id === "JK");
+      }
+      if (rawName.includes("andaman")) {
+        return INDIA_DELIMITATION_DATA.find(d => d.id === "AN");
+      }
+      if (rawName.includes("delhi")) {
+        return INDIA_DELIMITATION_DATA.find(d => d.id === "DL");
+      }
+      if (rawName.includes("odisha") || rawName.includes("orissa")) {
+        return INDIA_DELIMITATION_DATA.find(d => d.id === "OD");
+      }
+      if (rawName.includes("uttaranchal") || rawName.includes("uttarakhand")) {
+        return INDIA_DELIMITATION_DATA.find(d => d.id === "UK");
+      }
+      if (rawName.includes("pondicherry") || rawName.includes("puducherry")) {
+        return INDIA_DELIMITATION_DATA.find(d => d.id === "PY");
+      }
+      return null;
+    }
+
+    // =========================================================================
+    // 5. LOAD INDIA GEOJSON WITH MULTI-CDN & FALLBACK TILE GRID
+    // =========================================================================
+    const GEOJSON_URLS = [
+      "https://gist.githubusercontent.com/jbrobst/56c13bbbf9d97d187fea01ca62ea5112/raw/e388c4cae20aa53cb5090210a42ebb9b765c0a36/india_states.geojson",
+      "https://raw.githubusercontent.com/geohacker/india/master/state/india_telengana.geojson"
+    ];
+
+    async function loadIndiaGeoJson() {
+      const loader = document.getElementById("mapLoader");
+      for (const url of GEOJSON_URLS) {
+        try {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 5500);
+          const response = await fetch(url, { signal: controller.signal });
+          clearTimeout(timeoutId);
+          if (response.ok) {
+            const data = await response.json();
+            if (data && data.features && data.features.length > 20) {
+              state.geoJson = data;
+              document.getElementById("mapSourceTag").textContent = "Boundary: Official State/UT GeoJSON";
+              loader.classList.add("hidden");
+              renderMap();
+              return;
+            }
+          }
+        } catch (err) {
+          console.warn("GeoJSON source failed, trying next fallback:", url);
+        }
+      }
+      // Fallback to crisp interactive cartogram tile grid
+      state.forceTileGrid = true;
+      document.getElementById("toggleMapViewLabel").textContent = "Tile Grid Active";
+      document.getElementById("mapSourceTag").textContent = "Boundary: Interactive Tile Cartogram";
+      loader.classList.add("hidden");
+      renderMap();
+    }
+
+    // =========================================================================
+    // 6. RENDER MAP (CHOROPLETH GEOJSON OR CARTOGRAM TILE GRID)
+    // =========================================================================
+    function renderMap() {
+      const container = document.getElementById("indiaMapSvgContainer");
+      container.innerHTML = "";
+
+      const config = MODE_CONFIG[state.mode];
+      document.getElementById("mapTitle").textContent = config.title;
+      document.getElementById("mapSubtitle").textContent = config.subtitle;
+      renderLegend(config);
+
+      const width = container.clientWidth || 720;
+      const height = Math.max(460, Math.min(560, width * 0.82));
+
+      const svg = d3.select(container)
+        .append("svg")
+        .attr("viewBox", `0 0 ${width} ${height}`)
+        .attr("class", "w-full h-auto block select-none");
+
+      if (!state.forceTileGrid && state.geoJson) {
+        renderChoroplethGeo(svg, width, height, config);
+      } else {
+        renderTileCartogram(svg, width, height, config);
+      }
+
+      renderUTCallouts(config);
+    }
+
+    function renderChoroplethGeo(svg, width, height, config) {
+      const projection = d3.geoMercator().fitExtent(
+        [[20, 18], [width - 20, height - 18]],
+        state.geoJson
+      );
+      const pathGenerator = d3.geoPath().projection(projection);
+
+      const g = svg.append("g");
+
+      g.selectAll("path")
+        .data(state.geoJson.features)
+        .enter()
+        .append("path")
+        .attr("d", pathGenerator)
+        .attr("class", d => {
+          const item = matchFeatureToState(d);
+          let cls = "state-path";
+          if (item) {
+            if (item.id === state.selectedId) cls += " state-selected";
+            if (state.region !== "All" && item.region !== state.region) cls += " state-dimmed";
+          }
+          return cls;
+        })
+        .attr("fill", d => {
+          const item = matchFeatureToState(d);
+          if (!item) return "#e2e8f0";
+          return config.scale(config.accessor(item));
+        })
+        .attr("stroke", "#ffffff")
+        .attr("stroke-width", 1.1)
+        .on("mousemove", (event, d) => {
+          const item = matchFeatureToState(d);
+          if (item) showTooltip(event, item);
+        })
+        .on("mouseleave", hideTooltip)
+        .on("click", (event, d) => {
+          const item = matchFeatureToState(d);
+          if (item) {
+            selectState(item.id);
+          }
+        });
+
+      // Add state seat labels for larger polygons
+      g.selectAll("text")
+        .data(state.geoJson.features)
+        .enter()
+        .append("text")
+        .attr("transform", d => {
+          const centroid = pathGenerator.centroid(d);
+          if (isNaN(centroid[0]) || isNaN(centroid[1])) return "translate(-999,-999)";
+          return `translate(${centroid[0]}, ${centroid[1]})`;
+        })
+        .attr("text-anchor", "middle")
+        .attr("dy", "0.35em")
+        .attr("pointer-events", "none")
+        .attr("font-size", "10px")
+        .attr("font-weight", "700")
+        .attr("font-family", "JetBrains Mono, monospace")
+        .attr("fill", d => {
+          const item = matchFeatureToState(d);
+          if (!item) return "transparent";
+          const area = pathGenerator.area(d);
+          if (area < 480) return "transparent";
+          return getContrastTextColor(config.scale(config.accessor(item)));
+        })
+        .attr("opacity", d => {
+          const item = matchFeatureToState(d);
+          if (!item) return 0;
+          if (state.region !== "All" && item.region !== state.region) return 0.2;
+          return 1;
+        })
+        .text(d => {
+          const item = matchFeatureToState(d);
+          if (!item) return "";
+          if (state.mode === "newSeats") return item.newSeats;
+          if (state.mode === "seatShare") return `${item.newShare.toFixed(1)}%`;
+          if (state.mode === "womenSeats") return item.womenSeats;
+          if (state.mode === "popDiff") return item.popDiff > 0 ? `+${item.popDiff}` : item.popDiff;
+          return "";
+        });
+    }
+
+    function renderTileCartogram(svg, width, height, config) {
+      const cols = 11;
+      const rows = 10;
+      const pad = 20;
+      const cellW = Math.min(54, (width - pad * 2) / cols);
+      const cellH = Math.min(48, (height - pad * 2) / rows);
+      const offsetX = (width - cols * cellW) / 2;
+      const offsetY = (height - rows * cellH) / 2;
+
+      const g = svg.append("g")
+        .attr("transform", `translate(${offsetX}, ${offsetY})`);
+
+      const tiles = g.selectAll("g.tile")
+        .data(INDIA_DELIMITATION_DATA)
+        .enter()
+        .append("g")
+        .attr("class", d => {
+          let cls = "hex-tile";
+          if (state.region !== "All" && d.region !== state.region) cls += " state-dimmed";
+          return cls;
+        })
+        .attr("transform", d => `translate(${d.grid[1] * cellW}, ${d.grid[0] * cellH})`)
+        .on("mousemove", (event, d) => showTooltip(event, d))
+        .on("mouseleave", hideTooltip)
+        .on("click", (event, d) => selectState(d.id));
+
+      tiles.append("rect")
+        .attr("x", 2)
+        .attr("y", 2)
+        .attr("width", cellW - 4)
+        .attr("height", cellH - 4)
+        .attr("rx", 9)
+        .attr("fill", d => config.scale(config.accessor(d)))
+        .attr("stroke", d => d.id === state.selectedId ? "#0f172a" : "#ffffff")
+        .attr("stroke-width", d => d.id === state.selectedId ? 2.5 : 1.2);
+
+      tiles.append("text")
+        .attr("x", cellW / 2)
+        .attr("y", cellH / 2 - 4)
+        .attr("text-anchor", "middle")
+        .attr("font-size", "10px")
+        .attr("font-weight", "800")
+        .attr("fill", d => getContrastTextColor(config.scale(config.accessor(d))))
+        .text(d => d.id);
+
+      tiles.append("text")
+        .attr("x", cellW / 2)
+        .attr("y", cellH / 2 + 10)
+        .attr("text-anchor", "middle")
+        .attr("font-size", "10px")
+        .attr("font-family", "JetBrains Mono, monospace")
+        .attr("font-weight", "600")
+        .attr("fill", d => getContrastTextColor(config.scale(config.accessor(d))))
+        .text(d => {
+          if (state.mode === "newSeats") return d.newSeats;
+          if (state.mode === "seatShare") return `${d.newShare.toFixed(1)}%`;
+          if (state.mode === "womenSeats") return `~${d.womenSeats}`;
+          if (state.mode === "popDiff") return d.popDiff > 0 ? `+${d.popDiff}` : d.popDiff;
+          return "";
+        });
+    }
+
+    function getContrastTextColor(hexColor) {
+      const c = d3.color(hexColor);
+      if (!c) return "#0f172a";
+      const luminance = (0.299 * c.r + 0.587 * c.g + 0.114 * c.b) / 255;
+      return luminance > 0.56 ? "#0f172a" : "#ffffff";
+    }
+
+    function renderLegend(config) {
+      const swatchesEl = document.getElementById("legendSwatches");
+      const labelsEl = document.getElementById("legendLabels");
+      const colors = config.scale.range();
+
+      swatchesEl.innerHTML = colors.map(color => `
+        <span class="w-7 sm:w-8 h-3 rounded-xs border border-slate-300/60 inline-block" style="background-color: ${color}"></span>
+      `).join("");
+
+      labelsEl.innerHTML = `
+        <span>${config.legendLabels[0]}</span>
+        <span>${config.legendLabels[config.legendLabels.length - 1]}</span>
+      `;
+    }
+
+    function renderUTCallouts(config) {
+      const utContainer = document.getElementById("utCalloutGrid");
+      const uts = INDIA_DELIMITATION_DATA.filter(d => d.isUT);
+      utContainer.innerHTML = uts.map(ut => {
+        const isSelected = ut.id === state.selectedId;
+        const valText = state.mode === "newSeats" ? `${ut.newSeats} seats`
+          : state.mode === "seatShare" ? `${ut.newShare.toFixed(2)}%`
+          : state.mode === "womenSeats" ? `~${ut.womenSeats} W`
+          : (ut.popDiff > 0 ? `+${ut.popDiff}` : `${ut.popDiff}`);
+        const bgColor = config.scale(config.accessor(ut));
+        const shortName = ut.id === "DN" ? "DNH & DD"
+          : ut.id === "AN" ? "Andaman & Nic."
+          : ut.id === "JK" ? "Jammu & Kashmir"
+          : ut.id === "DL" ? "NCT of Delhi"
+          : ut.name;
+
+        return `
+          <button onclick="selectState('${ut.id}')" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg border text-left transition cursor-pointer ${isSelected ? 'border-slate-900 bg-slate-900 text-white shadow-xs' : 'border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800'}">
+            <span class="flex items-center gap-1.5 truncate pr-1">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0 border border-black/15" style="background-color: ${bgColor}"></span>
+              <span class="text-[11px] font-semibold truncate">${shortName}</span>
+            </span>
+            <span class="font-mono text-[10px] font-bold shrink-0 ${isSelected ? 'text-indigo-300' : 'text-slate-600'}">${valText}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // 7. TOOLTIP & PINNED STATE DETAIL CARD
+    // =========================================================================
+    function showTooltip(event, d) {
+      const tt = document.getElementById("mapTooltip");
+      document.getElementById("ttName").textContent = d.name;
+      document.getElementById("ttRegion").textContent = d.isUT ? "Union Territory" : d.region;
+      document.getElementById("ttSeats").textContent = `${d.currentSeats} → ${d.newSeats}`;
+      document.getElementById("ttShare").textContent = `${d.newShare.toFixed(2)}%`;
+      document.getElementById("ttWomen").textContent = `~${d.womenSeats} seats`;
+      document.getElementById("ttAssembly").textContent = d.oldAssembly ? `${d.oldAssembly} → ${d.newAssembly}` : "No Assembly";
+
+      const popEl = document.getElementById("ttPopDiff");
+      popEl.textContent = d.popDiff > 0 ? `+${d.popDiff} seats` : `${d.popDiff} seats`;
+      popEl.className = `text-right font-bold ${d.popDiff > 0 ? 'text-emerald-400' : d.popDiff < 0 ? 'text-rose-400' : 'text-slate-300'}`;
+
+      tt.classList.remove("hidden");
+
+      const pad = 14;
+      let left = event.clientX + pad;
+      let top = event.clientY + pad;
+      if (left + 250 > window.innerWidth) left = event.clientX - 255;
+      if (top + 170 > window.innerHeight) top = event.clientY - 175;
+      tt.style.left = `${Math.max(8, left)}px`;
+      tt.style.top = `${Math.max(8, top)}px`;
+    }
+
+    function hideTooltip() {
+      document.getElementById("mapTooltip").classList.add("hidden");
+    }
+
+    function selectState(id) {
+      state.selectedId = id;
+      updateDetailCard();
+      renderMap();
+      renderTable();
+    }
+
+    function updateDetailCard() {
+      const d = INDIA_DELIMITATION_DATA.find(item => item.id === state.selectedId) || INDIA_DELIMITATION_DATA[0];
+      const currentShare = ((d.currentSeats / 543) * 100).toFixed(2);
+      const gain = d.newSeats - d.currentSeats;
+      const openSeats = d.newSeats - d.womenSeats;
+      const womenPct = ((d.womenSeats / d.newSeats) * 100).toFixed(1);
+
+      document.getElementById("detailRegionBadge").textContent = d.region === "UT" ? "Union Territory" : `${d.region} India`;
+      document.getElementById("detailTypeBadge").textContent = d.isUT ? "UT" : "State";
+      document.getElementById("detailStateName").textContent = d.name;
+
+      document.getElementById("detailCurrentSeats").textContent = d.currentSeats;
+      document.getElementById("detailCurrentShare").textContent = `(${currentShare}%)`;
+      document.getElementById("detailNewSeats").textContent = d.newSeats;
+      document.getElementById("detailNewShare").textContent = `(${d.newShare.toFixed(2)}%)`;
+
+      document.getElementById("detailGainBadge").textContent = `+${gain} seats (+${Math.round((gain / d.currentSeats) * 100)}%)`;
+      document.getElementById("detailWomenBar").style.width = `${womenPct}%`;
+      document.getElementById("detailOpenBar").style.width = `${100 - womenPct}%`;
+      document.getElementById("detailWomenSeats").textContent = `~${d.womenSeats}`;
+      document.getElementById("detailOpenSeats").textContent = `~${openSeats}`;
+
+      if (d.oldAssembly && d.newAssembly) {
+        const asmWomen = Math.round(d.newAssembly / 3);
+        document.getElementById("detailAssembly").textContent = `${d.oldAssembly} → ${d.newAssembly} seats`;
+        document.getElementById("detailAssemblyWomen").textContent = `~${asmWomen} seats`;
+      } else {
+        document.getElementById("detailAssembly").textContent = "N/A (No Legislature)";
+        document.getElementById("detailAssemblyWomen").textContent = "N/A";
+      }
+
+      const popDiffEl = document.getElementById("detailPopDiff");
+      const popNoteEl = document.getElementById("detailPopNote");
+      if (d.popDiff > 0) {
+        popDiffEl.textContent = `+${d.popDiff} seats`;
+        popDiffEl.className = "font-mono font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200";
+        popNoteEl.textContent = `Preserving the 1971 baseline ratio gives ${d.name} ${d.popDiff} more seat${d.popDiff > 1 ? 's' : ''} than a pure 2027 population-scaled allocation (${d.newSeats - d.popDiff} seats).`;
+      } else if (d.popDiff < 0) {
+        popDiffEl.textContent = `${d.popDiff} seats`;
+        popDiffEl.className = "font-mono font-bold px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200";
+        popNoteEl.textContent = `Under pure 2027 population scaling (without the 1971 baseline freeze), ${d.name} would receive ${d.newSeats - d.popDiff} seats instead of ${d.newSeats} (${d.popDiff} difference).`;
+      } else {
+        popDiffEl.textContent = "0 seats (Aligned)";
+        popDiffEl.className = "font-mono font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200";
+        popNoteEl.textContent = `${d.name}'s projected ${d.newSeats}-seat allocation matches its estimated 2027 population-scaled share.`;
+      }
+    }
+
+    // =========================================================================
+    // 8. REGIONAL BREAKDOWN BARS
+    // =========================================================================
+    function renderRegionalBars() {
+      const regions = ["North", "South", "East", "West", "Central", "Northeast", "UT"];
+      const container = document.getElementById("regionalBarsContainer");
+
+      const regionalStats = regions.map(reg => {
+        const items = INDIA_DELIMITATION_DATA.filter(d => d.region === reg);
+        const newTotal = items.reduce((sum, d) => sum + d.newSeats, 0);
+        const share = ((newTotal / 824) * 100).toFixed(1);
+        return { region: reg, newTotal, share };
+      }).sort((a, b) => b.newTotal - a.newTotal);
+
+      container.innerHTML = regionalStats.map(r => `
+        <div class="cursor-pointer group" onclick="setRegionFilter('${r.region}')">
+          <div class="flex items-center justify-between text-xs mb-1">
+            <span class="font-semibold text-slate-700 group-hover:text-indigo-700 transition">${r.region === 'UT' ? 'Union Territories (8)' : r.region}</span>
+            <span class="font-mono text-slate-600"><strong>${r.newTotal}</strong> seats (${r.share}%)</span>
+          </div>
+          <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+            <div class="h-full bg-indigo-600 group-hover:bg-indigo-500 rounded-full transition-all" style="width: ${(r.newTotal / 220) * 100}%"></div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // =========================================================================
+    // 9. SEARCHABLE, SORTABLE TABLE
+    // =========================================================================
+    function renderTable() {
+      const tbody = document.getElementById("statesTableBody");
+      const query = state.searchQuery.toLowerCase().trim();
+
+      let filtered = INDIA_DELIMITATION_DATA.filter(d => {
+        const matchesRegion = state.region === "All" || d.region === state.region;
+        const matchesQuery = !query || d.name.toLowerCase().includes(query) || d.region.toLowerCase().includes(query);
+        return matchesRegion && matchesQuery;
+      });
+
+      filtered.sort((a, b) => {
+        let valA = a[state.sortKey];
+        let valB = b[state.sortKey];
+        if (valA === null) valA = -1;
+        if (valB === null) valB = -1;
+        if (typeof valA === "string") {
+          return state.sortDir === "asc" ? valA.localeCompare(valB) : valB.localeCompare(valA);
+        }
+        return state.sortDir === "asc" ? valA - valB : valB - valA;
+      });
+
+      tbody.innerHTML = filtered.map(d => {
+        const isSelected = d.id === state.selectedId;
+        const popBadgeClass = d.popDiff > 0
+          ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+          : d.popDiff < 0
+            ? "bg-rose-50 text-rose-700 border-rose-200"
+            : "bg-slate-100 text-slate-600 border-slate-200";
+        const popText = d.popDiff > 0 ? `+${d.popDiff}` : `${d.popDiff}`;
+        const asmText = d.oldAssembly ? `${d.oldAssembly} → ${d.newAssembly}` : "N/A";
+
+        return `
+          <tr onclick="selectState('${d.id}')" class="cursor-pointer transition ${isSelected ? 'bg-indigo-50/90 font-semibold' : 'hover:bg-slate-50'}">
+            <td class="py-2.5 px-4 text-slate-900">
+              <div class="flex items-center gap-2">
+                <span class="font-bold">${d.name}</span>
+                ${d.isUT ? '<span class="px-1.5 py-0.2 rounded text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">UT</span>' : ''}
+              </div>
+            </td>
+            <td class="py-2.5 px-3 text-slate-500 text-xs">${d.region}</td>
+            <td class="py-2.5 px-3 text-right font-mono text-slate-600">${d.currentSeats}</td>
+            <td class="py-2.5 px-3 text-right font-mono font-bold text-indigo-700">${d.newSeats}</td>
+            <td class="py-2.5 px-3 text-right font-mono text-slate-700">${d.newShare.toFixed(2)}%</td>
+            <td class="py-2.5 px-3 text-right font-mono font-semibold text-amber-800">~${d.womenSeats}</td>
+            <td class="py-2.5 px-3 text-right font-mono text-xs text-slate-600">${asmText}</td>
+            <td class="py-2.5 px-4 text-right font-mono">
+              <span class="inline-block px-2 py-0.5 rounded-md text-xs font-bold border ${popBadgeClass}">${popText}</span>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // 10. EVENT LISTENERS & INITIALIZATION
+    // =========================================================================
+    function setRegionFilter(region) {
+      state.region = region;
+      document.querySelectorAll(".region-pill").forEach(btn => {
+        if (btn.dataset.region === region) {
+          btn.className = "region-pill active px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white cursor-pointer transition";
+        } else {
+          btn.className = "region-pill px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer transition";
+        }
+      });
+
+      const items = region === "All"
+        ? INDIA_DELIMITATION_DATA
+        : INDIA_DELIMITATION_DATA.filter(d => d.region === region);
+      const totalSeats = items.reduce((s, d) => s + d.newSeats, 0);
+      const sharePct = ((totalSeats / 824) * 100).toFixed(1);
+
+      document.getElementById("regionSummaryBadge").innerHTML =
+        `Showing <strong>${items.length}</strong> ${region === 'All' ? 'States & UTs' : region + ' units'} • <strong>${totalSeats}</strong> Projected Seats (<strong>${sharePct}%</strong>)`;
+
+      renderMap();
+      renderTable();
+    }
+
+    document.querySelectorAll(".mode-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.mode = btn.dataset.mode;
+        document.querySelectorAll(".mode-tab").forEach(b => {
+          b.className = "mode-tab px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition text-left sm:text-center cursor-pointer bg-white text-slate-700 border-slate-200 hover:bg-slate-50";
+        });
+        btn.className = "mode-tab active px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition text-left sm:text-center cursor-pointer bg-indigo-600 text-white border-indigo-600 shadow-xs";
+        renderMap();
+      });
+    });
+
+    document.querySelectorAll(".region-pill").forEach(btn => {
+      btn.addEventListener("click", () => setRegionFilter(btn.dataset.region));
+    });
+
+    document.getElementById("toggleMapViewBtn").addEventListener("click", () => {
+      if (!state.geoJson) return;
+      state.forceTileGrid = !state.forceTileGrid;
+      document.getElementById("toggleMapViewLabel").textContent = state.forceTileGrid ? "Geographic Map" : "Grid Tile View";
+      renderMap();
+    });
+
+    document.getElementById("resetSelectionBtn").addEventListener("click", () => {
+      state.selectedId = "UP";
+      state.searchQuery = "";
+      document.getElementById("tableSearchInput").value = "";
+      setRegionFilter("All");
+      updateDetailCard();
+    });
+
+    document.getElementById("tableSearchInput").addEventListener("input", e => {
+      state.searchQuery = e.target.value;
+      renderTable();
+    });
+
+    document.querySelectorAll("th[data-sort]").forEach(th => {
+      th.addEventListener("click", () => {
+        const key = th.dataset.sort;
+        if (state.sortKey === key) {
+          state.sortDir = state.sortDir === "asc" ? "desc" : "asc";
+        } else {
+          state.sortKey = key;
+          state.sortDir = key === "name" || key === "region" ? "asc" : "desc";
+        }
+        renderTable();
+      });
+    });
+
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      const headers = ["State/UT", "Region", "Current Lok Sabha", "New Lok Sabha", "Share (%)", "Women Seats (~1/3)", "Old Assembly", "New Assembly", "Vs 2027 Pop Diff"];
+      const rows = INDIA_DELIMITATION_DATA.map(d => [
+        `"${d.name}"`,
+        d.region,
+        d.currentSeats,
+        d.newSeats,
+        d.newShare.toFixed(2),
+        d.womenSeats,
+        d.oldAssembly ?? "N/A",
+        d.newAssembly ?? "N/A",
+        d.popDiff
+      ]);
+      const csvContent = [headers.join(","), ...rows.map(r => r.join(","))].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "india_delimitation_2026_seat_share.csv";
+      link.click();
+    });
+
+    let resizeTimer;
+    window.addEventListener("resize", () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => renderMap(), 180);
+    });
+
+    // Boot application
+    updateDetailCard();
+    renderRegionalBars();
+    renderTable();
+    loadIndiaGeoJson();
+  </script>
+</body>
+</html>
